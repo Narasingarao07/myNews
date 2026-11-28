@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarDays, MessageSquareText, RefreshCw, Sparkles, Star } from "lucide-react";
+import { CalendarDays, Clock, MessageSquareText, Moon, RefreshCw, Sparkles, Star } from "lucide-react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import type {
@@ -218,6 +218,19 @@ export function HomePage() {
             </div>
           )}
 
+          {/* Daily digest info strip — shown on "For You" with no search */}
+          {activeCategory === "for-you" && !searchQuery && (
+            <div className="flex items-center gap-2 rounded-lg border border-border bg-secondary/40 px-3.5 py-2 text-xs text-muted-foreground">
+              <Moon className="h-3.5 w-3.5 shrink-0 text-primary" />
+              <span>
+                Your news refreshes every night at{" "}
+                <span className="font-semibold text-foreground">10:00 PM IST</span>.
+                Browse today's stories anytime — the feed stays until tomorrow's digest.
+              </span>
+              <Clock className="h-3.5 w-3.5 shrink-0 ml-auto text-muted-foreground/60" />
+            </div>
+          )}
+
           {/* Breaking News Section near top of homepage */}
           {activeCategory === "for-you" && !searchQuery && breakingNews && breakingNews.length > 0 && (
             <BreakingSection articles={breakingNews} />
@@ -295,14 +308,15 @@ export function HomePage() {
               </Card>
             ) : allItems.length === 0 ? (
               <Card className="p-8 text-center">
-                <p className="text-sm font-bold">No stories found in this view yet.</p>
+                <p className="text-sm font-bold">No stories collected yet.</p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Try another category or refresh to collect live articles from configured AI &amp; PM sources.
+                  Your first nightly digest runs tonight at <strong>10:00 PM IST</strong>.
+                  You can also trigger an immediate collection below.
                 </p>
                 {user && (
                   <Button size="sm" onClick={handleRefreshNews} disabled={isRefreshing} className="mt-4 gap-1.5">
                     <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
-                    <span>Collect Latest News</span>
+                    <span>Collect Now</span>
                   </Button>
                 )}
               </Card>

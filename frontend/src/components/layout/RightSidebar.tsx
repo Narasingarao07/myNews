@@ -1,8 +1,24 @@
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Sparkles, TrendingUp, Wrench, Zap } from "lucide-react";
+import { ArrowUpRight, Clock, Moon, Sparkles, TrendingUp, Wrench, Zap } from "lucide-react";
 import type { TrendingInsights } from "@/types/news";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+
+/** Returns the number of whole hours until 22:00 IST from "now" (browser local time) */
+function hoursUntilNightly(): { hours: number; label: string } {
+  // IST = UTC+5:30. Approximate using offset.
+  const nowUtcMs = Date.now();
+  const istOffsetMs = 5.5 * 60 * 60 * 1000;
+  const nowIst = new Date(nowUtcMs + istOffsetMs);
+  const target = new Date(nowIst);
+  target.setHours(22, 0, 0, 0);
+  if (target <= nowIst) target.setDate(target.getDate() + 1); // already past 10 PM → tomorrow
+  const diffMs = target.getTime() - nowIst.getTime();
+  const hours = Math.floor(diffMs / (1000 * 60 * 60));
+  const mins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+  if (hours === 0) return { hours: 0, label: `in ${mins}m` };
+  return { hours, label: hours === 1 ? `in ~1 hr` : `in ~${hours} hrs` };
+}
 
 interface RightSidebarProps {
   trending?: TrendingInsights;
@@ -10,9 +26,26 @@ interface RightSidebarProps {
 }
 
 export function RightSidebar({ trending, onSelectTopic }: RightSidebarProps) {
+  const nextRefresh = hoursUntilNightly();
+
   return (
     <aside className="hidden xl:block w-80 shrink-0">
       <div className="sticky top-[7.5rem] space-y-4">
+
+        {/* ── Daily Digest schedule card ─────────────────────────────── */}
+        <Card className="p-4 border-primary/30 bg-primary/5">
+          <div className="flex items-center gap-2 mb-2">
+            <Moon className="h-4 w-4 text-primary" />
+            <h3 className="text-sm font-bold">Tonight's Digest</h3>
+          </div>
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            Your daily AI &amp; PM news is refreshed every night at <span className="font-semibold text-foreground">10:00 PM IST</span>. Browse today's stories any time — the feed is yours until tomorrow night.
+          </p>
+          <div className="mt-2.5 flex items-center gap-1.5 text-xs font-semibold text-primary">
+            <Clock className="h-3.5 w-3.5" />
+            <span>Next refresh {nextRefresh.label}</span>
+          </div>
+        </Card>
         <Card className="p-4">
           <div className="flex items-center justify-between mb-3">
             <h3 className="flex items-center gap-1.5 text-sm font-bold">

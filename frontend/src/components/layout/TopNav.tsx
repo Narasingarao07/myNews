@@ -75,7 +75,7 @@ export function TopNav({ searchQuery = "", onSearchSubmit, onRefreshNews, isRefr
               className="hidden sm:inline-flex rounded-full"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
-              <span>{isRefreshing ? "Syncing..." : "Refresh"}</span>
+              <span>{isRefreshing ? "Syncing..." : "Sync Now"}</span>
             </Button>
           )}
 

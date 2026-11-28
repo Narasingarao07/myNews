@@ -33,6 +33,11 @@ class Settings(BaseSettings):
     frontend_url: str = "http://localhost:5173"
 
     enable_scheduler: bool = True
+    # Nightly collection settings (replaces old 30-min interval)
+    daily_collection_time: str = "22:00"   # HH:MM in default_timezone (10 PM IST)
+    nightly_items_per_source: int = 12     # articles pulled per RSS/API source
+    nightly_max_articles: int = 100        # hard cap on new articles per night
+    # Legacy – kept for backward compat but no longer used by scheduler
     collection_interval_minutes: int = 30
     default_timezone: str = "Asia/Kolkata"
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
