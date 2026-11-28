@@ -1,0 +1,1 @@
+"""MyNews backend application package."""

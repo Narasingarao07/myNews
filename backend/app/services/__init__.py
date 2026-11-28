@@ -1,0 +1,1 @@
+"""MyNews business services package."""

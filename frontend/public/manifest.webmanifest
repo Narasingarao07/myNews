@@ -1,0 +1,9 @@
+{
+  "name": "MyNews – Personalized AI News Hub",
+  "short_name": "MyNews",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#e11d48",
+  "description": "AI-powered personalized news hub for AI, Agentic AI, and Product Management."
+}
