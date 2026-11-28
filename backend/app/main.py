@@ -16,6 +16,7 @@ from app.api import (
     auth,
     bookmarks,
     categories,
+    cron,
     feedback,
     notifications,
     preferences,
@@ -99,3 +100,4 @@ app.include_router(feedback.router, prefix="/api")
 app.include_router(search.router, prefix="/api")
 app.include_router(notifications.router, prefix="/api")
 app.include_router(ai_chat.router, prefix="/api")
+app.include_router(cron.router, prefix="/api")

@@ -32,14 +32,16 @@ class Settings(BaseSettings):
     email_from: str = "MyNews <onboarding@resend.dev>"
     frontend_url: str = "http://localhost:5173"
 
-    enable_scheduler: bool = True
-    # Nightly collection settings (replaces old 30-min interval)
-    daily_collection_time: str = "22:00"   # HH:MM in default_timezone (10 PM IST)
-    nightly_items_per_source: int = 12     # articles pulled per RSS/API source
-    nightly_max_articles: int = 100        # hard cap on new articles per night
-    # Legacy – kept for backward compat but no longer used by scheduler
-    collection_interval_minutes: int = 30
+    # Scheduler – disabled in production (cron-job.org calls /api/cron/* instead)
+    enable_scheduler: bool = True          # set False in prod via ENABLE_SCHEDULER=false
+    daily_collection_time: str = "22:00"   # used only when APScheduler is enabled (local dev)
+    nightly_items_per_source: int = 12
+    nightly_max_articles: int = 100
+    collection_interval_minutes: int = 30  # legacy, unused
     default_timezone: str = "Asia/Kolkata"
+
+    # cron-job.org security – set a long random string in .env / Render dashboard
+    cron_secret: str = ""
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     model_config = SettingsConfigDict(

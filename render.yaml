@@ -1,0 +1,36 @@
+## render.yaml – One-click Render deployment for MyNews backend
+## Docs: https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: mynews-backend
+    runtime: python
+    region: singapore          # closest to India (IST)
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: DATABASE_URL
+        sync: false            # paste your Neon PostgreSQL URL in Render dashboard
+      - key: SECRET_KEY
+        generateValue: true    # Render auto-generates a secure random value
+      - key: GEMINI_API_KEY
+        sync: false            # paste your Gemini API key in Render dashboard
+      - key: GEMINI_MODEL
+        value: gemini-3-flash-preview
+      - key: CRON_SECRET
+        generateValue: true    # Render auto-generates; copy this into cron-job.org header
+      - key: ENABLE_SCHEDULER
+        value: "false"         # APScheduler disabled – cron-job.org handles scheduling
+      - key: DEFAULT_TIMEZONE
+        value: Asia/Kolkata
+      - key: CORS_ORIGINS
+        sync: false            # paste your Vercel frontend URL, e.g. https://mynews.vercel.app
+      - key: FRONTEND_URL
+        sync: false

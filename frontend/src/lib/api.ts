@@ -1,6 +1,10 @@
 import axios from "axios";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api";
+// In production (Vercel): set VITE_API_URL to your Render backend URL, e.g. https://mynews-backend.onrender.com
+// In local dev: leave unset – Vite proxies /api → localhost:8000
+const API_BASE_URL = import.meta.env.VITE_API_URL
+  ? `${import.meta.env.VITE_API_URL}/api`
+  : (import.meta.env.VITE_API_BASE_URL || "/api");
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
