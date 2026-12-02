@@ -18,6 +18,7 @@ engine_kwargs = {
 if not settings.is_sqlite:
     engine_kwargs["pool_size"] = 10
     engine_kwargs["max_overflow"] = 20
+    engine_kwargs["pool_recycle"] = 300
 
 engine = create_engine(settings.database_url, **engine_kwargs)
 
