@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Sparkles } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { extractApiError } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -22,7 +23,7 @@ export function LoginPage() {
       const user = await login(email, password);
       navigate(user.onboarding_completed ? "/" : "/onboarding");
     } catch (err: unknown) {
-      setError((err as { response?: { data?: { detail?: string } } })?.response?.data?.detail || "Invalid credentials");
+      setError(extractApiError(err, "Invalid credentials"));
     } finally {
       setSubmitting(false);
     }
@@ -105,7 +106,7 @@ export function RegisterPage() {
       await register(name, email, password);
       navigate("/onboarding");
     } catch (err: unknown) {
-      setError((err as { response?: { data?: { detail?: string } } })?.response?.data?.detail || "Registration failed");
+      setError(extractApiError(err, "Registration failed"));
     } finally {
       setSubmitting(false);
     }

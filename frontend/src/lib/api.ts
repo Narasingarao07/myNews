@@ -2,9 +2,44 @@ import axios from "axios";
 
 // In production (Vercel): set VITE_API_URL to your Render backend URL, e.g. https://mynews-backend.onrender.com
 // In local dev: leave unset – Vite proxies /api → localhost:8000
-const API_BASE_URL = import.meta.env.VITE_API_URL
-  ? `${import.meta.env.VITE_API_URL}/api`
-  : (import.meta.env.VITE_API_BASE_URL || "/api");
+const rawApiUrl = (import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL || "")
+  .trim()
+  .replace(/\/+$/, "");
+const API_BASE_URL = rawApiUrl
+  ? rawApiUrl.endsWith("/api")
+    ? rawApiUrl
+    : `${rawApiUrl}/api`
+  : "/api";
+
+export function extractApiError(err: unknown, fallback: string): string {
+  const axiosErr = err as {
+    message?: string;
+    response?: { status?: number; data?: unknown };
+  };
+  if (!axiosErr?.response) {
+    if (err instanceof Error && err.message && err.message !== "Network Error") {
+      return err.message;
+    }
+    return "Cannot reach the backend server. Check VITE_API_URL, CORS_ORIGINS, or wait 30s if Render is waking up.";
+  }
+  const { status, data } = axiosErr.response;
+  if (typeof data === "string") {
+    return status && status >= 500
+      ? `Server error (${status}). Please wait a moment and try again.`
+      : "Unexpected non-JSON response from server. Check that VITE_API_URL points to your Render backend.";
+  }
+  const detail = (data as { detail?: unknown })?.detail;
+  if (typeof detail === "string" && detail.trim()) {
+    return detail;
+  }
+  if (Array.isArray(detail)) {
+    const msgs = detail
+      .map((item) => (item as { msg?: string })?.msg)
+      .filter((m): m is string => Boolean(m));
+    if (msgs.length > 0) return msgs.join(", ");
+  }
+  return fallback;
+}
 
 export const api = axios.create({
   baseURL: API_BASE_URL,

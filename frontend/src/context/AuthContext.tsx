@@ -58,6 +58,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = async (email: string, password: string) => {
     const { data } = await api.post<AuthResponse>("/auth/login", { email, password });
+    if (!data?.access_token || !data?.user) {
+      throw new Error("Invalid API response. Verify VITE_API_URL in Vercel points to your Render backend.");
+    }
     setStoredTokens(data.access_token, data.refresh_token);
     setUser(data.user);
     applyThemeClass(data.user.theme_preference);
@@ -66,6 +69,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const register = async (name: string, email: string, password: string) => {
     const { data } = await api.post<AuthResponse>("/auth/register", { name, email, password });
+    if (!data?.access_token || !data?.user) {
+      throw new Error("Invalid API response. Verify VITE_API_URL in Vercel points to your Render backend.");
+    }
     setStoredTokens(data.access_token, data.refresh_token);
     setUser(data.user);
     applyThemeClass(data.user.theme_preference);
